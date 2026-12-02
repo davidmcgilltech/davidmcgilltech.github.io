@@ -115,6 +115,13 @@ h1 {
     text-wrap: balance;
 }
 
+/* Article headlines run longer than page titles, so they sit a step smaller. */
+h1.headline {
+    font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.35rem);
+    line-height: 1.12;
+    max-width: none;
+}
+
 p,
 li {
     text-wrap: pretty;
@@ -717,6 +724,17 @@ footer a + a {
         height: 1.7rem;
         font-size: 0.62rem;
         background-size: 0.8rem;
+    }
+}
+
+/* Narrowest phones: keep the five primary links on one row. */
+@media (max-width: 22rem) {
+    .site-nav:not(.page-nav) ul {
+        gap: 0 0.7rem;
+    }
+
+    .site-nav:not(.page-nav) a {
+        letter-spacing: 0.04em;
     }
 }
 
