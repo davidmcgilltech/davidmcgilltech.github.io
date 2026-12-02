@@ -37,15 +37,45 @@ function setStatus(node, message, kind) {
   node.className = `notice${kind ? ` ${kind}` : ""}`;
 }
 
-/** First invalid required field gets focus and aria-invalid. */
-function firstInvalidField(form) {
-  let first = null;
-  for (const field of form.querySelectorAll("input[required], textarea[required]")) {
-    const valid = field.value.trim() !== "" && field.checkValidity();
-    field.toggleAttribute("aria-invalid", !valid);
-    if (!valid && !first) first = field;
+/** What is wrong with a required field, or "" when it is fine. */
+function fieldProblem(field) {
+  if (field.value.trim() === "") return "This field is required.";
+  if (field.type === "email" && !field.checkValidity()) {
+    return "That email address looks incomplete. Check it and try again.";
   }
-  return first;
+  return field.checkValidity() ? "" : "Check this field.";
+}
+
+/** Mark one field invalid with a message under it, or clear the mark. */
+function markField(field, problem) {
+  const noteId = `${field.id}-error`;
+  let note = document.getElementById(noteId);
+  if (!problem) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+    note?.remove();
+    return;
+  }
+  if (!note) {
+    note = document.createElement("p");
+    note.id = noteId;
+    note.className = "field-error";
+    field.after(note);
+  }
+  note.textContent = problem;
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", noteId);
+}
+
+/** Check every required field. Returns the invalid ones, in page order. */
+function invalidFields(form) {
+  const invalid = [];
+  for (const field of form.querySelectorAll("input[required], textarea[required]")) {
+    const problem = fieldProblem(field);
+    markField(field, problem);
+    if (problem) invalid.push(field);
+  }
+  return invalid;
 }
 
 async function postJson(path, body) {
@@ -121,21 +151,36 @@ function wireForm(form) {
     if (widgetId !== null) return;
     try {
       const turnstile = await loadTurnstile();
-      if (widgetId === null) widgetId = turnstile.render(slot, { sitekey: TURNSTILE_SITE_KEY });
+      // The site has one light theme; "auto" would follow the visitor's OS and
+      // drop a dark box onto the page.
+      if (widgetId === null) widgetId = turnstile.render(slot, { sitekey: TURNSTILE_SITE_KEY, theme: "light" });
     } catch (error) {
       setStatus(status, `${error.message}. Message me on WhatsApp instead.`, "error");
     }
   };
   form.addEventListener("focusin", renderWidget, { once: true });
 
+  // A field marked invalid clears as soon as it is fixed, not on the next submit.
+  form.addEventListener("input", (event) => {
+    const field = event.target;
+    if (field.getAttribute?.("aria-invalid") === "true") markField(field, fieldProblem(field));
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const invalid = firstInvalidField(form);
-    if (invalid) {
-      setStatus(status, "Fill in the highlighted fields.", "error");
-      invalid.focus();
+    const invalid = invalidFields(form);
+    if (invalid.length > 0) {
+      setStatus(
+        status,
+        invalid.length === 1
+          ? "One field needs fixing. It is marked above."
+          : `${invalid.length} fields need fixing. They are marked above.`,
+        "error",
+      );
+      invalid[0].focus();
       return;
     }
+    setStatus(status, "");
 
     await renderWidget();
     const token = widgetId === null ? "" : window.turnstile.getResponse(widgetId);

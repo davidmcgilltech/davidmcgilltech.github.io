@@ -20,7 +20,6 @@
     gtag('js', new Date());
     gtag('config', 'UA-65945589-1');
   </script>
-  <script src="https://www.paypalobjects.com/api/checkout.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -58,24 +57,32 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="container">
     <header>
-      <p class="eyebrow">McGill Technologies</p>
+      <div class="site-bar">
+        <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28">McGill Technologies</a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="workshop/">Learn</a></li>
+            <li><a href="pics.html">About</a></li>
+            <li><a href="blog/">Blog</a></li>
+            <li><a href="resume/">Resume</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
       <h1>Custom software for Oklahoma City businesses</h1>
-      <nav class="site-nav" aria-label="Primary">
-        <ul>
-          <li><a href="workshop/">Workshop</a></li>
-          <li><a href="pics.html">Photos</a></li>
-          <li><a href="blog/">Blog</a></li>
-          <li><a href="resume/">Resume</a></li>
-        </ul>
-      </nav>
+      <p class="actions"><a class="button" href="#contact">Start a project</a> <a href="workshop/">Or learn to use AI yourself</a></p>
     </header>
 
     <main id="main-content">
-      <a href="pics.html">
-        <img src="images/dam-bw - small.jpg" alt="Portrait of David McGill">
-      </a>
-      <h2>David McGill, Owner</h2>
-      <p>I build custom web applications and business software for small companies in the Oklahoma City metro. Restaurants, non-profits, insurance agencies, service contractors, and school athletic departments have all hired me to replace a subscription tool with something they own outright.</p>
+      <div class="intro">
+        <a href="pics.html">
+          <img src="images/dam-bw - small.jpg" alt="Portrait of David McGill" width="250" height="375">
+        </a>
+        <div>
+          <h2>David McGill, Owner</h2>
+          <p>I build custom web applications and business software for small companies in the Oklahoma City metro. Restaurants, non-profits, insurance agencies, service contractors, and school athletic departments have all hired me to replace a subscription tool with something they own outright.</p>
+        </div>
+      </div>
 
       <h2>What I build</h2>
       <ul class="checklist" role="list">
@@ -96,10 +103,14 @@
 
       <p>Renting software costs you every month and leaves you with nothing. Buying it once costs more on day one and leaves you with an asset. That is the whole pitch.</p>
 
+      <h2>Learn to use AI in your own business</h2>
+      <p>Not every problem needs custom software. <a href="workshop/">AI Workflows for Small Business Owners</a> is a hands-on, three-hour workshop where you build AI workflows for your own follow-up, proposals, and routine admin. The pilot group is $99 per person. For owners who want to keep going, a <a href="workshop/#course">six-week course</a> is in development, and workshop attendees get the first seats.</p>
+
       <h2 id="contact">Start a project</h2>
-      <p>Tell me what the problem is and what you are paying for it now. If I am not the right fit, I will say so.</p>
+      <p>Tell me what the problem is and what you are paying for it now. If I am not the right fit, I will say so. I read every message myself and reply by email, usually within a business day.</p>
 
       <form class="site-form" id="contact-form" novalidate data-form="contact">
+        <p class="form-note">All fields are required.</p>
         <div class="field">
           <label for="contact-name">Your name</label>
           <input type="text" id="contact-name" name="name" autocomplete="name" maxlength="120" required>
@@ -124,23 +135,12 @@
         <p class="notice">The contact form needs JavaScript. Message me on WhatsApp instead.</p>
       </noscript>
 
-      <p>Prefer chat?</p>
-      <p>
-        <a href="https://wa.me/14056285297" class="whatsapp-button" target="_blank" rel="noopener noreferrer" aria-label="Contact McGill Technologies on WhatsApp">📱 Contact via WhatsApp</a>
-      </p>
-
-      <h2>Learn to use AI in your own business</h2>
-      <p>Not every problem needs custom software. <a href="workshop/">AI Workflows for Small Business Owners</a> is a hands-on, three-hour workshop where you build AI workflows for your own follow-up, proposals, and routine admin. The pilot group is $99 per person.</p>
-
-      <section aria-labelledby="paypal-support-heading">
-        <h2 id="paypal-support-heading">Support</h2>
-        <p>If the payment widget does not load, <a href="#contact">send me a message</a> for payment options.</p>
-        <div id="paypal-button" role="region" aria-label="PayPal payment button"></div>
-      </section>
+      <p class="actions">Prefer chat? <a href="https://wa.me/14056285297" class="whatsapp-button" target="_blank" rel="noopener noreferrer">Message me on WhatsApp</a></p>
     </main>
 
     <footer>
       <p>&copy; McGill Technologies</p>
+      <p><a href="#contact">Contact</a> <a href="https://wa.me/14056285297" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
     </footer>
   </div>
 
@@ -164,35 +164,6 @@
       s.parentNode.insertBefore(dc, s);
     })();
 
-    paypal.Button.render({
-      env: 'sandbox',
-      client: {
-        sandbox: 'demo_sandbox_client_id',
-        production: 'demo_production_client_id'
-      },
-      locale: 'en_US',
-      style: {
-        size: 'small',
-        color: 'gold',
-        shape: 'pill'
-      },
-      commit: true,
-      payment: function(data, actions) {
-        return actions.payment.create({
-          transactions: [{
-            amount: {
-              total: '0.01',
-              currency: 'USD'
-            }
-          }]
-        });
-      },
-      onAuthorize: function(data, actions) {
-        return actions.payment.execute().then(function() {
-          window.alert('Thank you for your purchase!');
-        });
-      }
-    }, '#paypal-button');
   </script>
 </body>
 </html>
