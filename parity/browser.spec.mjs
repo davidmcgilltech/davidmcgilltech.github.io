@@ -95,6 +95,8 @@ for (const { page: path, form } of FORMS) {
         await page.goto(new URL(path, base).href);
         if (path === '/workshop/' && name !== 'seatsFull') await page.waitForSelector('[data-seats]:not([hidden])');
         await sc.run(page, form);
+        // Focusing a form starts an async Turnstile load; let it finish so both sides are read at rest.
+        await page.waitForLoadState('networkidle');
         result[side] = { requests: seen, state: await snapshotForm(page, form) };
         await ctx.close();
       }
@@ -130,29 +132,42 @@ for (const path of cfg.pages) {
   });
 
   for (const width of cfg.visualWidths) {
-    test(`visual ${path} @${width}`, async ({ browser }) => {
-      const shots = {};
-      for (const [side, base] of Object.entries(SIDES)) {
+    test(`visual ${path} @${width}`, async ({ browser }, testInfo) => {
+      const shoot = async (base) => {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', timezoneId: 'America/Chicago', locale: 'en-US' });
         const page = await ctx.newPage();
         await stub(page);
         await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
-        shots[side] = (await page.screenshot({ fullPage: true, animations: 'disabled' })).toString('base64');
+        const png = await page.screenshot({ fullPage: true, animations: 'disabled' });
         await ctx.close();
-      }
+        return png;
+      };
+      const shots = { oracle: await shoot(ORACLE), oracle2: await shoot(ORACLE), target: await shoot(TARGET) };
       const ctx = await browser.newContext(); const page = await ctx.newPage();
-      const diff = await page.evaluate(async ([a, b]) => {
+      const compare = (a, b) => page.evaluate(async ([a, b]) => {
         const load = (s) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = `data:image/png;base64,${s}`; });
         const [ia, ib] = await Promise.all([load(a), load(b)]);
         if (ia.width !== ib.width || ia.height !== ib.height) return { size: `${ia.width}x${ia.height} -> ${ib.width}x${ib.height}`, ratio: 1 };
         const px = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height).data; };
-        const da = px(ia), db = px(ib); let n = 0;
-        for (let i = 0; i < da.length; i += 4) if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 30) n++;
-        return { ratio: n / (ia.width * ia.height) };
-      }, [shots.oracle, shots.target]);
+        const da = px(ia), db = px(ib); let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+        for (let i = 0; i < da.length; i += 4) {
+          if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 30) {
+            n++; const p = i / 4, x = p % ia.width, y = Math.floor(p / ia.width);
+            x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+          }
+        }
+        return { ratio: n / (ia.width * ia.height), box: n ? [x0, y0, x1, y1] : null, height: ia.height };
+      }, [a.toString('base64'), b.toString('base64')]);
+      const noise = await compare(shots.oracle, shots.oracle2);
+      const diff = await compare(shots.oracle, shots.target);
       await ctx.close();
-      expect(diff.ratio, JSON.stringify(diff)).toBeLessThanOrEqual(cfg.pixelThreshold);
+      if (diff.ratio > cfg.pixelThreshold) {
+        await testInfo.attach('oracle.png', { body: shots.oracle, contentType: 'image/png' });
+        await testInfo.attach('oracle-again.png', { body: shots.oracle2, contentType: 'image/png' });
+        await testInfo.attach('target.png', { body: shots.target, contentType: 'image/png' });
+      }
+      expect(diff.ratio, JSON.stringify({ diff, oracleVsItself: noise })).toBeLessThanOrEqual(cfg.pixelThreshold);
     });
   }
 }
