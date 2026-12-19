@@ -140,8 +140,15 @@ for (const path of cfg.pages) {
         await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
         const png = await page.screenshot({ fullPage: true, animations: 'disabled' });
+        // Layout and font state at the moment of the screenshot, for diagnosing a diff.
+        const info = await page.evaluate(() => {
+          const path = (el) => { const p = []; for (let e = el; e && e !== document.body; e = e.parentElement) p.unshift(`${e.tagName.toLowerCase()}:${[...e.parentElement.children].indexOf(e)}`); return p.join('>'); };
+          const layout = {};
+          for (const el of document.body.querySelectorAll('*')) { const r = el.getBoundingClientRect(); layout[path(el)] = [Math.round(r.x), Math.round(r.y + scrollY), Math.round(r.width), Math.round(r.height)].join(','); }
+          return { layout, fonts: [...document.fonts].map((f) => `${f.family} ${f.weight} ${f.style}: ${f.status}`).sort() };
+        });
         await ctx.close();
-        return png;
+        return Object.assign(png, { info });
       };
       const shots = { oracle: await shoot(ORACLE), oracle2: await shoot(ORACLE), target: await shoot(TARGET) };
       const ctx = await browser.newContext(); const page = await ctx.newPage();
@@ -163,6 +170,10 @@ for (const path of cfg.pages) {
       const diff = await compare(shots.oracle, shots.target);
       await ctx.close();
       if (diff.ratio > cfg.pixelThreshold) {
+        const o = shots.oracle.info, t = shots.target.info;
+        const moved = Object.keys(o.layout).filter((k) => o.layout[k] !== t.layout[k]).slice(0, 15).map((k) => `${k}: ${o.layout[k]} -> ${t.layout[k]}`);
+        console.log(`[visual ${path} @${width}] elements that moved:\n  ${moved.join('\n  ') || '(none)'}`);
+        console.log(`[visual ${path} @${width}] fonts oracle:\n  ${o.fonts.join('\n  ')}\nfonts target:\n  ${t.fonts.join('\n  ')}`);
         await testInfo.attach('oracle.png', { body: shots.oracle, contentType: 'image/png' });
         await testInfo.attach('oracle-again.png', { body: shots.oracle2, contentType: 'image/png' });
         await testInfo.attach('target.png', { body: shots.target, contentType: 'image/png' });
