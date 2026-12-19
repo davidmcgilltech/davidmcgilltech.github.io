@@ -1,0 +1,186 @@
+---
+import Base from '../../layouts/Base.astro';
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "@id": "https://davidmcgill.tech/workshop/#course",
+  "url": "https://davidmcgill.tech/workshop/",
+  "name": "AI Workflows for Small Business Owners",
+  "description": "A hands-on, three-hour workshop where small business owners build working AI workflows for follow-up, customer replies, proposals, and routine admin, using their own real tasks.",
+  "provider": {
+    "@type": "ProfessionalService",
+    "name": "McGill Technologies",
+    "@id": "https://davidmcgill.tech/#business"
+  },
+  "instructor": {
+    "@type": "Person",
+    "name": "David McGill",
+    "url": "https://davidmcgill.tech/"
+  },
+  "audience": {
+    "@type": "Audience",
+    "audienceType": "Small business owners and managers"
+  },
+  "offers": {
+    "@type": "Offer",
+    "category": "Paid",
+    "price": "99",
+    "priceCurrency": "USD",
+    "url": "https://davidmcgill.tech/workshop/"
+  }
+};
+---
+<Base
+  title="AI Workshop and Course for Small Business Owners | Oklahoma City"
+  description="A hands-on, three-hour AI workshop for Oklahoma City small business owners. Build working workflows for follow-up, proposals, and admin. $99 pilot, with a six-week course to follow."
+  canonical="https://davidmcgill.tech/workshop/"
+  base="../"
+  current="learn"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="header">
+      <h1>Put AI to work in your business</h1>
+      <p class="actions"><a class="button" href="#reserve">Hold a workshop seat</a> $99 pilot, and nothing to pay yet.</p>
+      <nav class="site-nav page-nav" aria-label="On this page">
+        <ul>
+          <li><a href="#workshop">Workshop</a></li>
+          <li><a href="#course">Course</a></li>
+          <li><a href="#reserve">Reserve a seat</a></li>
+        </ul>
+      </nav>
+  </Fragment>
+    <main id="main-content">
+      <p>There are two ways to learn this with me. The workshop is the easy way in: three hours, hands-on, and you leave with workflows that run. The course is where you keep going: six weeks, ending with three AI automations working in your business.</p>
+
+      <h2 id="workshop">The workshop: AI workflows for small business owners</h2>
+      <p>You have probably tried ChatGPT, gotten a mediocre answer, and gone back to doing the work by hand. Meanwhile the follow-up emails, quotes, customer replies, and weekly admin still eat hours you do not have. This is a hands-on, three-hour session where you build AI workflows for those exact tasks, using your own work, and leave with things you can run the next morning.</p>
+
+      <p>It is not a lecture and it is not a tour of tools. You do not need to be technical. You need a laptop and a short list of the jobs you are tired of doing.</p>
+
+      <h2>What you leave with</h2>
+      <ul class="checklist" role="list">
+        <li><strong>Working workflows built on your own tasks.</strong> Follow-up after a quote, replies to common customer questions, proposals, social posts, meeting notes turned into action items. You pick the ones that cost you the most time, and we build them in the room.</li>
+        <li><strong>Reusable templates.</strong> The prompts you build are saved in a form you can hand to an employee, so the result does not depend on you remembering how you phrased it.</li>
+        <li><strong>A plain rule for what never goes into an AI tool.</strong> Customer records, financials, anything under a confidentiality agreement. You will know where the line is and why.</li>
+        <li><strong>A way to check the output.</strong> These tools are confidently wrong often enough to embarrass you. You will learn the quick checks that catch it before a customer does.</li>
+        <li><strong>A one-page action plan.</strong> What to put into use this week, what to try next, and what is not worth automating at all.</li>
+      </ul>
+
+      <p class="actions"><a class="button" href="#reserve">Hold a seat</a> $99 per person, and nothing to pay until the date is set.</p>
+
+      <h2>How the session runs</h2>
+      <ol class="steps" role="list">
+        <li><strong>Before the session, you send me your list.</strong> Two or three recurring tasks that eat your week. I shape the examples around what the group actually does.</li>
+        <li><strong>Ground rules.</strong> What these tools are good at, where they fail, and what stays out of them. Short, because the rest of the time is for building.</li>
+        <li><strong>We build one workflow together.</strong> Start to finish, on a real example, so you see every step and every correction.</li>
+        <li><strong>You build your own.</strong> Guided work time on your tasks. I work with each person in turn until theirs is working.</li>
+        <li><strong>You write your action plan.</strong> Afterward I email the templates and a written summary to everyone who attended.</li>
+      </ol>
+
+      <h2>Details</h2>
+      <p class="spec"><strong>Format:</strong> Live and hands-on. In person in the Oklahoma City metro, or over Zoom if the group prefers it.</p>
+      <p class="spec"><strong>Length:</strong> Three hours, with a break.</p>
+      <p class="spec"><strong>Group:</strong> Four to ten people. Small enough that everyone gets help with their own work.</p>
+      <p class="spec"><strong>Price:</strong> $99 per person for the pilot group.</p>
+      <p class="spec"><strong>Date:</strong> Set with the first group. Tell me which weekdays or evenings work for you when you reach out.</p>
+      <p class="spec"><strong>Bring:</strong> A laptop and a free ChatGPT or Claude account. No paid subscription required.</p>
+
+      <h2>Who it is for</h2>
+      <p>Owners and managers of small service businesses: contractors, agencies, offices, restaurants, non-profits. People who write the same kinds of emails and documents every week and suspect a good share of it could be faster. If you already build your own automations or write code, this session will be too basic for you, and I would rather tell you that now than take your money.</p>
+
+      <h2>Who teaches it</h2>
+      <p>I am David McGill. I build custom software for small businesses in the Oklahoma City metro, and much of my career has been in software quality: deciding what should be automated, and proving whether the automation can be trusted. That is the useful skill here. Anyone can find a list of AI tips for free. What is harder to find is the judgment about which tasks are worth handing to a tool, how to set it up so it works the same way twice, and how to tell when it is wrong.</p>
+
+      <h2>Why it is a pilot</h2>
+      <p>This is the first group, and the price reflects that. In exchange for the lower rate I will ask you for honest feedback afterward: what was useful, what dragged, what you actually used the following week. That feedback shapes the full version.</p>
+
+      <h2 id="reserve">Reserve a seat</h2>
+      <p>Hold your seat now and pay nothing yet. I will email you the date options, and the payment link once the date is fixed. You also get a private workshop hub where you send me your task list and pick up your templates afterward.</p>
+
+      <div class="seats" data-seats hidden>
+        <div class="seat-row" role="img" data-seat-row></div>
+        <p class="seat-count" aria-live="polite" data-seat-count></p>
+      </div>
+
+      <form class="site-form" id="reserve-form" novalidate data-form="reserve" data-workshop="ai-workflows">
+        <p class="form-note">All fields are required.</p>
+        <div class="field">
+          <label for="reserve-name">Your name</label>
+          <input type="text" id="reserve-name" name="name" autocomplete="name" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="reserve-email">Email address</label>
+          <input type="email" id="reserve-email" name="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="reserve-business">What does your business do?</label>
+          <input type="text" id="reserve-business" name="business" autocomplete="organization" maxlength="200" required>
+        </div>
+        <div class="field">
+          <label for="reserve-task">The one task you most want off your plate</label>
+          <textarea id="reserve-task" name="task" rows="3" maxlength="1000" required></textarea>
+        </div>
+        <div class="field">
+          <label for="reserve-availability">Which weekdays or evenings work for you?</label>
+          <input type="text" id="reserve-availability" name="availability" maxlength="500" required>
+        </div>
+        <fieldset class="field choices">
+          <legend>How would you rather attend?</legend>
+          <label><input type="radio" name="format" value="in_person"> In person, OKC metro</label>
+          <label><input type="radio" name="format" value="zoom"> Zoom</label>
+          <label><input type="radio" name="format" value="either" checked> Either works</label>
+        </fieldset>
+        <div class="hp" aria-hidden="true">
+          <label for="reserve-website">Leave this field empty</label>
+          <input type="text" id="reserve-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="turnstile-slot" data-turnstile></div>
+        <p><button type="submit" class="button" data-submit>Hold my seat</button></p>
+        <p class="notice" role="status" aria-live="polite" data-status></p>
+      </form>
+      <noscript>
+        <p class="notice">The reservation form needs JavaScript. Message me on WhatsApp instead and I will hold a seat for you.</p>
+      </noscript>
+
+      <p class="actions">Prefer chat? <a href="https://wa.me/14056285297?text=I%27d%20like%20a%20seat%20in%20the%20AI%20workshop." class="whatsapp-button" target="_blank" rel="noopener noreferrer">Reserve a seat on WhatsApp</a></p>
+      <p>Want this for your whole team instead? I can run the same session privately for a single business, with every example drawn from your own operations. <a href="../#contact">Ask about a private session</a>.</p>
+
+      <h2 id="course">Keep going: the six-week course</h2>
+      <p>The workshop gets your first workflows running. The course is for owners who want to go further. The promise is simple: in six weeks you have three working AI automations running in your business, without hiring a developer and without stacking another five subscriptions.</p>
+      <p>It is in development now. I am teaching it live to a founding group before I record anything, and that group comes from people who have taken the workshop.</p>
+
+      <p><strong>What it covers.</strong> Each part ends with something you keep, so progress is measured in things running, not videos watched.</p>
+      <ol class="steps" role="list">
+        <li><strong>Start here.</strong> How the course works, and choosing the one process that will be your first win.</li>
+        <li><strong>AI for owners.</strong> What these tools do well and badly, how Claude, ChatGPT and Gemini compare, what they really cost, and privacy basics. You leave with a one-page cheat sheet for your team.</li>
+        <li><strong>Find the money.</strong> Mapping where staff time goes and scoring tasks on volume, repetition and risk. You leave with a process audit and your top three automation targets.</li>
+        <li><strong>The daily AI operator.</strong> Prompting for real business work: email, proposals, procedures, and a company knowledge base. You leave with a saved prompt library and three procedures written with AI.</li>
+        <li><strong>Customer-facing AI.</strong> AI receptionists, voice agents, website chat, and after-hours lead intake. You leave with a scoped spec for your own receptionist or intake bot.</li>
+        <li><strong>Automations.</strong> Connecting email, CRM, calendar and forms; follow-ups; document intake. You leave with one live automation.</li>
+        <li><strong>Your data.</strong> Asking questions of your own documents and spreadsheets, and simple dashboards. You leave with a searchable internal knowledge base.</li>
+        <li><strong>Agents, honestly.</strong> What agents are, when they are worth it, and how to keep a person in the loop. You leave with a go or no-go decision on one agent idea.</li>
+        <li><strong>Test before you trust.</strong> Checking AI output, simple tests, common failure modes, and HIPAA and privacy basics. You leave with a test checklist and an AI policy for your staff.</li>
+        <li><strong>Buy, build or own.</strong> What stacked subscriptions really cost, when custom software pays off, the return-on-investment math, and how to vet a vendor. You leave with an ROI calculator filled in for your top project.</li>
+        <li><strong>Roll it out.</strong> Getting staff to actually use it, training them, and measuring the hours saved. You leave with a 30-day rollout plan.</li>
+      </ol>
+
+      <p><strong>Why it is different from the free material.</strong></p>
+      <ul class="checklist" role="list">
+        <li><strong>Built from real deployments.</strong> Every part traces back to something I shipped for a paying client: AI receptionists, voice agents, and automations that are in use today.</li>
+        <li><strong>Quality and risk are taught, not skipped.</strong> You learn how to test AI before you trust it with a customer. Most courses leave this out. It is what I have spent my career on.</li>
+        <li><strong>Buy, build or own.</strong> You learn when an off-the-shelf tool is enough, when custom work pays off, and why owning the system matters.</li>
+      </ul>
+
+      <p><strong>Who it is for.</strong> Owners and operators of service businesses with one to fifty people: insurance agencies, contractors, clinics, retail, professional services. It is sold on time saved and work automated. It is not for anyone looking for passive income or a course to resell.</p>
+
+      <p><strong>How to get in.</strong> Workshop attendees are offered the first seats in the founding group. <a href="#reserve">Reserve a workshop seat</a> and you will hear about the course before anyone else. Already past the workshop level? <a href="../#contact">Send me a message</a> and I will add you to the course list.</p>
+    </main>
+
+  <Fragment slot="footer">
+      <p>&copy; McGill Technologies</p>
+      <p><a href="../#contact">Contact</a> <a href="https://wa.me/14056285297" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+  </Fragment>
+  <Fragment slot="after">
+  <script is:inline type="module" src="../assets/forms.js"></script>
+  </Fragment>
+</Base>

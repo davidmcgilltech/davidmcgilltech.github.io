@@ -1,0 +1,14 @@
+---
+// GA4 Google tag. The measurement ID comes from build-time configuration
+// (PUBLIC_GA4_ID). Default is the placeholder until David supplies the real ID;
+// scripts/deploy.sh refuses a production deploy while the placeholder is set.
+import { ga4Id } from '../config';
+const inline = `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${ga4Id}');
+  `;
+---
+  <script async is:inline src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+  <script is:inline set:html={inline}></script>

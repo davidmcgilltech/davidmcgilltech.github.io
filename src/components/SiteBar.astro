@@ -1,0 +1,21 @@
+---
+// Shared brand bar and primary nav. `base` is the relative prefix from the
+// page to the site root ("" or "../"), kept relative to match the Oracle's hrefs.
+interface Props { base: string; current: 'home' | 'learn' | 'about' | 'blog' | 'resume'; }
+const { base, current } = Astro.props;
+const home = base === '' ? './' : base;
+const contact = current === 'home' ? '#contact' : `${home}#contact`;
+const cur = (key: string) => (key === current ? 'page' : undefined);
+---
+      <div class="site-bar">
+        <a class="brand" href={home}><img src={`${base}favicon.svg`} alt="" width="28" height="28">McGill Technologies</a>
+        <nav class="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href={`${base}workshop/`} aria-current={cur('learn')}>Learn</a></li>
+            <li><a href={`${base}pics.html`} aria-current={cur('about')}>About</a></li>
+            <li><a href={`${base}blog/`} aria-current={cur('blog')}>Blog</a></li>
+            <li><a href={`${base}resume/`} aria-current={cur('resume')}>Resume</a></li>
+            <li><a href={contact}>Contact</a></li>
+          </ul>
+        </nav>
+      </div>

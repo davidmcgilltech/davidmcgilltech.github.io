@@ -1,0 +1,37 @@
+name: Deploy
+
+# Manual only. Production runs in the "production" environment: add yourself
+# as a required reviewer there so every production deploy waits for your OK.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: preview or production
+        type: choice
+        options: [preview, production]
+        default: preview
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target == 'production' && 'production' || 'preview' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PUBLIC_GA4_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Deploy
+        run: |
+          if [ "${{ inputs.target }}" = "production" ]; then
+            echo deploy | bash scripts/deploy.sh production
+          else
+            bash scripts/deploy.sh preview
+          fi

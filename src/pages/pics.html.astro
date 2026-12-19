@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "@id": "https://davidmcgill.tech/pics.html#page",
+  "url": "https://davidmcgill.tech/pics.html",
+  "name": "About David McGill",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "David McGill",
+    "jobTitle": "Owner, McGill Technologies",
+    "url": "https://davidmcgill.tech/",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "McGill Technologies",
+      "@id": "https://davidmcgill.tech/#business"
+    }
+  }
+};
+---
+<Base
+  title="About David McGill | McGill Technologies OKC"
+  description="David McGill builds custom software for Oklahoma City small businesses. Quality assurance background, hands-on developer, and the person you actually work with."
+  canonical="https://davidmcgill.tech/pics.html"
+  base=""
+  current="about"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="header">
+      <h1>About David McGill</h1>
+  </Fragment>
+
+    <main id="main-content">
+      <figure>
+        <a href="images/dam-bw - small.jpg" aria-label="Open full-size portrait of David McGill">
+          <img src="images/dam-bw - small.jpg" alt="Headshot of David McGill" width="250" height="375">
+        </a>
+        <figcaption>2014 headshot of David McGill, taken by Paul Riedl.</figcaption>
+      </figure>
+
+      <h2>Who you are hiring</h2>
+      <p>I am the person who writes your code. There is no account manager between us, no offshore team you never meet, and no handoff to a junior developer after the contract is signed. When you send a message about a bug, it reaches the person who can fix it.</p>
+
+      <p>My day job is quality assurance on high-traffic sports media properties. That work is mostly finding the specific way software breaks under real traffic, on real devices, for people who are not being patient about it. It has made me a different kind of developer than someone who has only ever shipped features. I assume things will break, and I build so that when they do, the failure is small and visible instead of silent and expensive.</p>
+
+      <h2>How I got here</h2>
+      <p>I started taking on freelance projects for local businesses that were paying monthly for software they did not own and could not change. A restaurant renting an ordering system. A shop renting a scheduling tool. Every one of them wrote a check every month for something that would vanish the day they stopped paying.</p>
+
+      <p>That is still most of what I do. A business describes a process they run on spreadsheets, sticky notes, or an expensive subscription, and I build them a system that does it properly and belongs to them when it is finished.</p>
+
+      <h2>Outside of work</h2>
+      <p>I am a dad and a pilot. Flying taught me the habit that shows up most in my work: run the checklist every time, especially when you are sure you do not need to. Software written by someone who skips the checklist looks fine right up until it is not.</p>
+
+      <h2>Get in touch</h2>
+      <p>Message me on <a href="https://wa.me/14056285297" target="_blank" rel="noopener noreferrer">WhatsApp</a>, or use the <a href="./#contact">contact form on the home page</a>. Tell me what the problem costs you today and I will tell you honestly whether I can help.</p>
+
+      <p>The photo above has a Creative Commons license.</p>
+    </main>
+
+  <Fragment slot="footer">
+      <p>&copy; McGill Technologies</p>
+      <p><a href="./#contact">Contact</a> <a href="https://wa.me/14056285297" target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
+  </Fragment>
+  <Fragment slot="after">
+  </Fragment>
+</Base>
