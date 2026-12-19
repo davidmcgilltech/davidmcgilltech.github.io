@@ -157,14 +157,15 @@ for (const path of cfg.pages) {
         const [ia, ib] = await Promise.all([load(a), load(b)]);
         if (ia.width !== ib.width || ia.height !== ib.height) return { size: `${ia.width}x${ia.height} -> ${ib.width}x${ib.height}`, ratio: 1 };
         const px = (img) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, img.width, img.height).data; };
-        const da = px(ia), db = px(ib); let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+        const da = px(ia), db = px(ib); let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, maxDelta = 0, over100 = 0;
         for (let i = 0; i < da.length; i += 4) {
-          if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 30) {
-            n++; const p = i / 4, x = p % ia.width, y = Math.floor(p / ia.width);
+          const delta = Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
+          if (delta > 30) {
+            n++; maxDelta = Math.max(maxDelta, delta); if (delta > 100) over100++; const p = i / 4, x = p % ia.width, y = Math.floor(p / ia.width);
             x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
           }
         }
-        return { ratio: n / (ia.width * ia.height), box: n ? [x0, y0, x1, y1] : null, height: ia.height };
+        return { ratio: n / (ia.width * ia.height), box: n ? [x0, y0, x1, y1] : null, height: ia.height, pixels: n, maxDelta, over100 };
       }, [a.toString('base64'), b.toString('base64')]);
       const noise = await compare(shots.oracle, shots.oracle2);
       const diff = await compare(shots.oracle, shots.target);
