@@ -2,17 +2,17 @@
 # Deploy davidmcgill.tech (Astro) to Cloudflare Workers.
 #
 #   bash scripts/deploy.sh preview      upload a preview version (production untouched)
-#   bash scripts/deploy.sh production   deploy to the davidmcgill-tech Worker
+#   bash scripts/deploy.sh production   deploy the davidmcgill-tech Worker (workers.dev only)
 #
-# Needs: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.
-# Production also needs PUBLIC_GA4_ID (your G- measurement ID). Neither mode
-# touches DNS or attaches davidmcgill.tech; that is the cutover step in
-# docs/cutover.md.
+# Cloudflare sign-in: uses CLOUDFLARE_API_TOKEN if set, otherwise your
+# `wrangler login` session (the script opens the login page if needed).
+# Analytics: set PUBLIC_GA4_ID=G-... to include the GA4 tag. Without it the
+# site ships with no analytics tag; production then needs ALLOW_NO_GA4=1.
+# Neither mode touches DNS or davidmcgill.tech; that is scripts/cutover.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODE="${1:-}"
-PLACEHOLDER="G-XXXXXXXXXX"
 export WRANGLER_SEND_METRICS=false
 
 case "$MODE" in
@@ -20,28 +20,30 @@ case "$MODE" in
   *) echo "Usage: bash scripts/deploy.sh preview|production" >&2; exit 2 ;;
 esac
 
-: "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN (Workers Scripts: Edit)}"
-: "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
-
 if [[ "$MODE" == "preview" ]]; then
-  # Previews never carry the real analytics ID.
-  unset PUBLIC_GA4_ID
-else
-  if [[ -z "${PUBLIC_GA4_ID:-}" || "${PUBLIC_GA4_ID}" == "$PLACEHOLDER" ]]; then
-    echo "PUBLIC_GA4_ID is not set to your real GA4 measurement ID (G-...)." >&2
-    echo "Set it, or re-run with ALLOW_GA4_PLACEHOLDER=1 to ship without analytics." >&2
-    [[ "${ALLOW_GA4_PLACEHOLDER:-}" == "1" ]] || exit 1
+  unset PUBLIC_GA4_ID   # previews never send analytics
+elif [[ -z "${PUBLIC_GA4_ID:-}" ]]; then
+  if [[ "${ALLOW_NO_GA4:-}" != "1" ]]; then
+    echo "PUBLIC_GA4_ID is not set. Set it to your G- measurement ID, or re-run with" >&2
+    echo "ALLOW_NO_GA4=1 to deploy without an analytics tag." >&2
+    exit 1
   fi
+  echo "Note: deploying with no analytics tag (ALLOW_NO_GA4=1)."
 fi
 
 echo "==> Installing dependencies"
 npm ci --no-audit --no-fund
 
+if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]] && ! npx wrangler whoami 2>/dev/null | grep -q "associated with the email"; then
+  echo "==> Signing in to Cloudflare (a browser window opens)"
+  npx wrangler login
+fi
+
 echo "==> Building"
 rm -rf dist
 npx astro build
 
-echo "==> Parity checks (HTTP, SEO head, DOM, links, bytes, analytics)"
+echo "==> Parity checks against the old site (HTTP, SEO head, DOM, links, bytes, analytics)"
 npx wrangler dev --local --port 8788 --ip 127.0.0.1 >/tmp/wrangler-dev.log 2>&1 &
 DEV_PID=$!
 trap 'kill $DEV_PID 2>/dev/null || true' EXIT
@@ -56,10 +58,17 @@ if [[ "$MODE" == "preview" ]]; then
 fi
 
 echo
-echo "About to deploy the davidmcgill-tech Worker to production."
+echo "About to deploy the davidmcgill-tech Worker."
 echo "  Commit:  $(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
-echo "  GA4 ID:  ${PUBLIC_GA4_ID:-$PLACEHOLDER}"
-echo "  This does not move davidmcgill.tech; see docs/cutover.md for that."
+echo "  GA4 ID:  ${PUBLIC_GA4_ID:-none (no analytics tag)}"
+echo "  It goes live at its workers.dev address only. davidmcgill.tech is not touched."
 read -r -p "Type 'deploy' to continue: " answer
 [[ "$answer" == "deploy" ]] || { echo "Cancelled."; exit 1; }
-npx wrangler deploy
+npx wrangler deploy | tee /tmp/wrangler-deploy.log
+
+URL="$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' /tmp/wrangler-deploy.log | head -1 || true)"
+if [[ -n "$URL" ]]; then
+  echo "==> Checking the deployed Worker at $URL"
+  TARGET_URL="$URL" node parity/run.mjs
+  echo "Deployed and checked: $URL"
+fi

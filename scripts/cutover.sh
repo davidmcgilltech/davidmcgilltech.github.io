@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN (needs Workers Scripts: Edit and Zone DNS: Edit)}"
 : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID}"
-: "${PUBLIC_GA4_ID:?Set PUBLIC_GA4_ID to your real G- measurement ID}"
+# PUBLIC_GA4_ID optional: without it the site has no analytics tag.
 export WRANGLER_SEND_METRICS=false
 
 npm ci --no-audit --no-fund

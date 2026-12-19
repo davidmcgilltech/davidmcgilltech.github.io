@@ -55,9 +55,12 @@ function attrs(n) { return Object.fromEntries((n.attrs ?? []).map((a) => [a.name
 function find(doc, pred) { const out = []; walk(doc, (n) => { if (n.tagName && pred(n)) out.push(n); }); return out; }
 function textOf(n) { let s = ''; walk(n, (c) => { if (c.nodeName === '#text') s += c.value; }); return s; }
 // Normalized token stream: whitespace collapsed, attributes sorted, analytics ID masked.
+const isAnalytics = (n) => n.tagName === 'script' && (/googletagmanager\.com\/gtag\/js/.test(attrs(n).src ?? '') || /gtag\(/.test(textOf(n)));
 function tokens(root) {
   const out = [];
+  const skip = new Set(find(root, isAnalytics));
   walk(root, (n, d) => {
+    if (skip.has(n) || (n.parentNode && skip.has(n.parentNode))) return;
     if (n.nodeName === '#text') { const v = n.value.replace(/\s+/g, ' ').trim(); if (v) out.push(`${d}|#text|${v.replace(GA_RE, 'GA_ID')}`); }
     else if (n.tagName) {
       const a = (n.attrs ?? []).filter((x) => !x.name.startsWith('data-astro')).map((x) => `${x.name}=${x.value.replace(GA_RE, 'GA_ID')}`).sort();
@@ -68,7 +71,7 @@ function tokens(root) {
 }
 const firstDiff = (a, b) => { const n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i]) return { i, o: a[i] ?? '(none)', t: b[i] ?? '(none)' }; return null; };
 
-const ga4Id = process.env.PUBLIC_GA4_ID || 'G-XXXXXXXXXX';
+const ga4Id = process.env.PUBLIC_GA4_ID || null;
 const internalLinks = new Set();
 for (const page of cfg.pages) {
   const [oh, th] = await Promise.all([text(ORACLE, page), text(TARGET, page)]);
@@ -107,7 +110,7 @@ for (const page of cfg.pages) {
   // ---------- 5. links ----------
   const hrefs = (d) => find(d, (n) => (n.tagName === 'a' || n.tagName === 'link' || n.tagName === 'script' || n.tagName === 'img'))
     .map((n) => attrs(n).href ?? attrs(n).src).filter(Boolean);
-  const ext = (list) => list.filter((h) => /^(https?:)?\/\//.test(h)).map((h) => h.replace(GA_RE, 'GA_ID')).sort();
+  const ext = (list) => list.filter((h) => /^(https?:)?\/\//.test(h) && !/googletagmanager\.com\/gtag/.test(h)).map((h) => h.replace(GA_RE, 'GA_ID')).sort();
   if (JSON.stringify(ext(hrefs(od))) !== JSON.stringify(ext(hrefs(td)))) fp(page, 'links', 'external', 'mismatch', `${ext(hrefs(od)).length} -> ${ext(hrefs(td)).length}`);
   else pass('links');
   for (const h of hrefs(td)) if (!/^(https?:|\/\/|mailto:|tel:|#)/.test(h)) internalLinks.add(new URL(h, new URL(page, TARGET)).pathname);
@@ -116,9 +119,10 @@ for (const page of cfg.pages) {
   const tags = find(td, (n) => n.tagName === 'script' && /googletagmanager\.com\/gtag\/js/.test(attrs(n).src ?? ''));
   const uaLeft = /UA-65945589-1/.test(th);
   const cfgCall = (th.match(/gtag\('config', '([^']+)'\)/g) ?? []);
-  if (tags.length !== 1) fp(page, 'analytics', 'gtag.js', 'count', `${tags.length} tags`);
-  else if (!attrs(tags[0]).src.endsWith(`id=${ga4Id}`) || cfgCall.length !== 1 || !cfgCall[0].includes(ga4Id)) fp(page, 'analytics', 'gtag config', 'id', 'measurement ID not from build config');
-  else if (uaLeft) fp(page, 'analytics', 'UA', 'leftover', 'UA-65945589-1 still present');
+  if (uaLeft) fp(page, 'analytics', 'UA', 'leftover', 'UA-65945589-1 still present');
+  else if (!ga4Id && (tags.length || cfgCall.length)) fp(page, 'analytics', 'gtag.js', 'unexpected', 'tag present but no PUBLIC_GA4_ID');
+  else if (ga4Id && tags.length !== 1) fp(page, 'analytics', 'gtag.js', 'count', `${tags.length} tags`);
+  else if (ga4Id && (!attrs(tags[0]).src.endsWith(`id=${ga4Id}`) || cfgCall.length !== 1 || !cfgCall[0].includes(ga4Id))) fp(page, 'analytics', 'gtag config', 'id', 'measurement ID not from build config');
   else pass('analytics');
 }
 for (const p of internalLinks) {

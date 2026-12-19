@@ -4,7 +4,7 @@ Only David edits this file. Everything not listed here must match the Oracle.
 
 | Item | Oracle (GitHub Pages) | Target (Astro on Workers) | Decided |
 | --- | --- | --- | --- |
-| Analytics tag | Universal Analytics `UA-65945589-1` (retired by Google in 2024) | GA4 Google tag, measurement ID from `PUBLIC_GA4_ID` at build time (placeholder `G-XXXXXXXXXX` until David supplies it) | David, Dec 16 |
+| Analytics tag | Universal Analytics `UA-65945589-1` (retired by Google in 2024) | GA4 Google tag when `PUBLIC_GA4_ID` is set at build time; no analytics tag at all until then | David, Dec 16 (GA4); Dec 19 (deploy without an ID) |
 | `/README.md` | served | 404 | David, Dec 19 |
 | `/package.json`, `/package-lock.json` | served | 404 | David, Dec 19 |
 | `/tests/*` | served | 404 | David, Dec 19 |
