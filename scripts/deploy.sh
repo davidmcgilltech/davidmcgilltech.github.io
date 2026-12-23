@@ -34,10 +34,8 @@ fi
 echo "==> Installing dependencies"
 npm ci --no-audit --no-fund
 
-if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]] && ! npx wrangler whoami 2>/dev/null | grep -q "associated with the email"; then
-  echo "==> Signing in to Cloudflare (a browser window opens)"
-  npx wrangler login
-fi
+source scripts/cf-auth.sh
+cf_login
 
 echo "==> Building"
 rm -rf dist
