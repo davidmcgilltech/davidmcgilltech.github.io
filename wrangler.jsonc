@@ -1,0 +1,20 @@
+{
+  // Cloudflare Workers static assets, with a tiny Worker (worker/index.js)
+  // that copies GitHub Pages URL handling for paths the assets don't match.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "davidmcgill-tech",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // "none": /pics.html is served at exactly that path; the Worker handles
+    // /pics, /workshop and /workshop/ the way GitHub Pages does.
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  // No routes or custom domain on purpose. Attaching davidmcgill.tech is
+  // David's cutover step (docs/cutover.md).
+  "workers_dev": true,
+  "preview_urls": true
+}

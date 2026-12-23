@@ -1,0 +1,14 @@
+---
+// GA4 Google tag, rendered only when PUBLIC_GA4_ID is set at build time.
+import { ga4Id } from '../config';
+const inline = ga4Id && `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${ga4Id}');
+  `;
+---
+{ga4Id && (
+  <script async is:inline src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+  <script is:inline set:html={inline}></script>
+)}

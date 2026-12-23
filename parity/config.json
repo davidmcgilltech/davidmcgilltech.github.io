@@ -1,0 +1,12 @@
+{
+  "pages": ["/", "/workshop/", "/blog/", "/resume/", "/pics.html"],
+  "urlVariants": ["/pics", "/workshop", "/blog", "/resume", "/index.html", "/workshop/index.html", "/nope", "/nope/", "/pics.html/"],
+  "intentionalDivergences": {
+    "droppedFiles": ["README.md", "package.json", "package-lock.json", "email.html", "tests/"],
+    "analyticsIdPattern": "UA-65945589-1|G-[A-Z0-9]{4,}"
+  },
+  "notPublishedByPages": ["CNAME", "Gemfile", "_config.yml", ".codex/", ".gitignore"],
+  "visualWidths": [320, 375, 768, 1280, 1920],
+  "pixelThreshold": 0.001,
+  "approvedPackages": ["astro", "wrangler", "@playwright/test", "@axe-core/playwright", "parse5"]
+}

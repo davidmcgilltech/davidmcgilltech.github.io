@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ledgr - Connecting your account...</title>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    background: #f9fafb;
+    color: #374151;
+  }
+  .msg { text-align: center; }
+  .msg p { font-size: 14px; color: #6b7280; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="msg">
+  <strong>Connecting your account...</strong>
+  <p>Finishing authorization with your bank. This window will close shortly.</p>
+</div>
+<!-- SRI hash omitted: Plaid rotates link-initialize.js on every deploy;
+     a static integrity hash would break on their next release. -->
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+<script>
+  // This page is the OAuth redirect target for ledgr's Plaid Link flow.
+  // After the bank redirects here, we get the link token from the main window
+  // via postMessage, then reinitialize Plaid Link to complete the handshake.
+
+  var params = new URLSearchParams(window.location.search);
+
+  if (!params.get('oauth_state_id')) {
+    document.querySelector('strong').textContent = 'Nothing to do here.';
+    document.querySelector('p').textContent = 'This page is only used during bank account linking.';
+  } else if (!window.opener) {
+    document.querySelector('strong').textContent = 'Pop-up was blocked.';
+    document.querySelector('p').textContent =
+      'Allow pop-ups for http://127.0.0.1 in your browser, then try linking again.';
+  } else {
+    var receivedUri = window.location.href;
+
+    // Ask the main ledgr window for the link token.
+    // '*' is unavoidable here: the local server uses a random OS-assigned port,
+    // so the exact opener origin (http://127.0.0.1:PORT) is unknown at build time.
+    // The listener below mitigates this by verifying e.source === window.opener
+    // and that the origin is a localhost address before acting on any message.
+    window.opener.postMessage({ type: 'ledgr_oauth_ready' }, '*');
+
+    window.addEventListener('message', function(e) {
+      // Only accept messages from the exact window that opened this popup.
+      if (e.source !== window.opener) return;
+      // Only accept messages from localhost (the ledgr CLI server).
+      if (!e.origin.startsWith('http://127.0.0.1:') && !e.origin.startsWith('http://localhost:')) return;
+      if (!e.data || e.data.type !== 'ledgr_link_token' || !e.data.token) return;
+
+      var openerOrigin = e.origin;
+
+      var handler = window.Plaid.create({
+        token: e.data.token,
+        receivedRedirectUri: receivedUri,
+        onSuccess: function(publicToken) {
+          // Send the public token back to the specific opener origin now that we know it.
+          window.opener.postMessage(
+            { type: 'ledgr_oauth_success', public_token: publicToken },
+            openerOrigin
+          );
+          window.close();
+        },
+        onExit: function() {
+          window.close();
+        }
+      });
+      handler.open();
+    }, { once: true });
+  }
+</script>
+</body>
+</html>

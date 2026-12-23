@@ -1,0 +1,44 @@
+---
+import SiteBar from '../components/SiteBar.astro';
+import GoogleTag from '../components/GoogleTag.astro';
+interface Props {
+  title: string; description: string; canonical: string;
+  base: string; current: 'home' | 'learn' | 'about' | 'blog' | 'resume';
+  jsonLd: Record<string, unknown>;
+}
+const { title, description, canonical, base, current, jsonLd } = Astro.props;
+const ld = '\n' + JSON.stringify(jsonLd, null, 2).replace(/^/gm, '  ') + '\n  ';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <link rel="icon" href={`${base}favicon.ico`} sizes="48x48">
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml">
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`}>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href={`${base}style.css`}>
+  <GoogleTag />
+  <script type="application/ld+json" is:inline set:html={ld}></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="container">
+    <header>
+<SiteBar base={base} current={current} />
+<slot name="header" />
+    </header>
+<slot />
+    <footer>
+<slot name="footer" />
+    </footer>
+  </div>
+<slot name="after" />
+</body>
+</html>

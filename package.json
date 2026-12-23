@@ -1,10 +1,23 @@
 {
-  "name": "dmcgill50-website",
-  "version": "1.0.0",
+  "name": "davidmcgill-tech",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "node tests/check_conflicts.js && node tests/check_accessibility.js && node tests/check_contact.js"
+    "build": "astro build",
+    "preview": "wrangler dev --local --port 8788",
+    "parity": "node parity/run.mjs",
+    "test": "npm run build && npm run parity",
+    "deploy:preview": "bash scripts/deploy.sh preview",
+    "deploy:production": "bash scripts/deploy.sh production"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
   },
   "devDependencies": {
-    "@playwright/test": "^1.42.1"
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.57.0",
+    "parse5": "^8.1.1",
+    "wrangler": "^4.0.0"
   }
 }

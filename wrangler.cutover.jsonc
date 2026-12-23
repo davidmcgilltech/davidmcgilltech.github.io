@@ -1,0 +1,14 @@
+{
+  // Same Worker as wrangler.jsonc, plus the custom domains. Used only by
+  // scripts/cutover.sh, which is David's step.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "davidmcgill-tech",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
+  "routes": [
+    { "pattern": "davidmcgill.tech", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": true
+}

@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": "https://davidmcgill.tech/#business",
+  "name": "McGill Technologies",
+  "url": "https://davidmcgill.tech/",
+  "telephone": "+1-405-628-5297",
+  "areaServed": {
+    "@type": "City",
+    "name": "Oklahoma City",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Oklahoma City",
+      "addressRegion": "OK",
+      "addressCountry": "US"
+    }
+  },
+  "founder": {
+    "@type": "Person",
+    "name": "David McGill",
+    "jobTitle": "Owner",
+    "url": "https://davidmcgill.tech/pics.html"
+  },
+  "knowsAbout": [
+    "Custom web application development",
+    "Software consulting",
+    "Website maintenance",
+    "Quality assurance and test automation"
+  ]
+};
+---
+<Base
+  title="Custom Software Development in Oklahoma City | McGill Technologies"
+  description="McGill Technologies builds custom web applications and business software for small companies in the Oklahoma City metro. Fixed fee, and you own the code."
+  canonical="https://davidmcgill.tech/"
+  base=""
+  current="home"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="header">
+      <h1>Custom software for Oklahoma City businesses</h1>
+      <p class="actions"><a class="button" href="#contact">Start a project</a> <a href="workshop/">Or learn to use AI yourself</a></p>
+  </Fragment>
+
+    <main id="main-content">
+      <div class="intro">
+        <a href="pics.html">
+          <img src="images/dam-bw - small.jpg" alt="Portrait of David McGill" width="250" height="375">
+        </a>
+        <div>
+          <h2>David McGill, Owner</h2>
+          <p>I build custom web applications and business software for small companies in the Oklahoma City metro. Restaurants, non-profits, insurance agencies, service contractors, and school athletic departments have all hired me to replace a subscription tool with something they own outright.</p>
+        </div>
+      </div>
+
+      <h2>What I build</h2>
+      <ul class="checklist" role="list">
+        <li><strong>Custom web applications.</strong> Scheduling, job orders, quoting, inventory, and reporting systems built around how your business already works instead of forcing it into someone else's template.</li>
+        <li><strong>Internal tools and integrations.</strong> Connecting the systems you already pay for so the data stops being retyped by hand between them.</li>
+        <li><strong>Mobile apps.</strong> Native iOS applications for teams that work away from a desk.</li>
+        <li><strong>Websites with an admin you control.</strong> Public sites where you add the content yourself, without a monthly platform fee for the privilege.</li>
+        <li><strong>Website maintenance.</strong> Ongoing updates, dependency upgrades, and fixes for software that is already running.</li>
+      </ul>
+
+      <h2>How engagements work</h2>
+      <ol class="steps" role="list">
+        <li><strong>Fixed fee, quoted up front.</strong> You get the price before work starts, not an open hourly meter.</li>
+        <li><strong>Paid by milestone.</strong> Work is split into deliverables you can see and use. You pay as each one lands.</li>
+        <li><strong>You own everything at the end.</strong> The source code, the database, the hosting accounts, and the domain are yours. There is no license to renew and nothing to lose access to if we stop working together.</li>
+        <li><strong>A support window is included.</strong> Every project ships with a defined period of included support so you are not on your own the day after launch.</li>
+      </ol>
+
+      <p>Renting software costs you every month and leaves you with nothing. Buying it once costs more on day one and leaves you with an asset. That is the whole pitch.</p>
+
+      <h2>Learn to use AI in your own business</h2>
+      <p>Not every problem needs custom software. <a href="workshop/">AI Workflows for Small Business Owners</a> is a hands-on, three-hour workshop where you build AI workflows for your own follow-up, proposals, and routine admin. The pilot group is $99 per person. For owners who want to keep going, a <a href="workshop/#course">six-week course</a> is in development, and workshop attendees get the first seats.</p>
+
+      <h2 id="contact">Start a project</h2>
+      <p>Tell me what the problem is and what you are paying for it now. If I am not the right fit, I will say so. I read every message myself and reply by email, usually within a business day.</p>
+
+      <form class="site-form" id="contact-form" novalidate data-form="contact">
+        <p class="form-note">All fields are required.</p>
+        <div class="field">
+          <label for="contact-name">Your name</label>
+          <input type="text" id="contact-name" name="name" autocomplete="name" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="contact-email">Email address</label>
+          <input type="email" id="contact-email" name="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="contact-message">What is the problem, and what does it cost you now?</label>
+          <textarea id="contact-message" name="message" rows="6" maxlength="4000" required></textarea>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="contact-website">Leave this field empty</label>
+          <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="turnstile-slot" data-turnstile></div>
+        <p><button type="submit" class="button">Send message</button></p>
+        <p class="notice" role="status" aria-live="polite" data-status></p>
+      </form>
+      <noscript>
+        <p class="notice">The contact form needs JavaScript. Message me on WhatsApp instead.</p>
+      </noscript>
+
+      <p class="actions">Prefer chat? <a href="https://wa.me/14056285297" class="whatsapp-button" target="_blank" rel="noopener noreferrer">Message me on WhatsApp</a></p>
+      <p>Or call <a href="tel:+14056285297">(405) 628-5297</a>.</p>
+    </main>
+
+  <Fragment slot="footer">
+      <p>&copy; McGill Technologies</p>
+      <p><a href="#contact">Contact</a> <a href="https://wa.me/14056285297" target="_blank" rel="noopener noreferrer">WhatsApp</a> <a href="tel:+14056285297">(405) 628-5297</a></p>
+  </Fragment>
+  <Fragment slot="after">
+
+  <noscript>
+    <p>This website works best with JavaScript enabled. <a href="https://wa.me/14056285297">Message me on WhatsApp</a> if any interactive feature is unavailable.</p>
+  </noscript>
+
+  <script is:inline type="module" src="assets/forms.js"></script>
+
+  <script is:inline>
+    var _dcq = _dcq || [];
+    var _dcs = _dcs || {};
+    _dcs.account = '1380181';
+
+    (function() {
+      var dc = document.createElement('script');
+      dc.type = 'text/javascript';
+      dc.async = true;
+      dc.src = '//tag.getdrip.com/1380181.js';
+      var s = document.getElementsByTagName('script')[0];
+      s.parentNode.insertBefore(dc, s);
+    })();
+
+  </script>
+  </Fragment>
+</Base>

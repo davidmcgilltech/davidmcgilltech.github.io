@@ -2,3 +2,10 @@ node_modules/
 _site/
 .codegraph/
 .impeccable/
+dist/
+.astro/
+.wrangler/
+parity/out/
+test-results/
+playwright-report/
+backups/
